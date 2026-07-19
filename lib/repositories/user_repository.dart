@@ -1,28 +1,28 @@
 import 'package:patients/models/user.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/utils/services/repository.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@singleton
-class UserRepository extends Repository<User> {
-  @override
-  final initialState = User();
-  // var user = User();
+final userRepositoryProvider = provider((ref) => UserRepository());
+
+class UserRepository {
+  final userSignal = signal(User());
   var showDurationInToggler = Toggler(ShowDurationIn.values);
 
   void toggleShowDurationIn() {
-    update(value..showDurationIn = showDurationInToggler.next());
+    userSignal
+        .set(userSignal.value..showDurationIn = showDurationInToggler.next());
   }
 
   void setJobStartedOn(DateTime selected) {
-    update(value..jobStartedOn = selected);
+    userSignal.set(userSignal.value..jobStartedOn = selected);
   }
 
   void setShowDurationIn(ShowDurationIn show) {
-    update(value..showDurationIn = show);
+    userSignal.set(userSignal.value..showDurationIn = show);
   }
 
   void setName(String name) {
-    update(value..name = name);
+    userSignal.set(userSignal.value..name = name);
   }
 
   ShowDurationIn get showDurationIn => showDurationInToggler();

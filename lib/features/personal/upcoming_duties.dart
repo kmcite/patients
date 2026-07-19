@@ -1,29 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/duties_repository.dart';
-import 'package:patients/repositories/upcoming_duty_finder.dart';
-import 'package:patients/models/duty.dart';
-import 'package:patients/utils/architecture.dart';
-import 'package:patients/utils/get.dart';
+import 'package:patients/business/upcoming_duties_bloc.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class UpcomingDutiesBloc extends Bloc<UpcomingDuties> {
-  late final DutiesRepository dutiesRepository = watch();
-  late final UpcomingDutyFinder upcomingDutyFinder = get();
-
-  List<Duty> get duties => dutiesRepository.value;
-
-  Duty? get upcomingDuty {
-    if (duties.isEmpty) return null;
-    return upcomingDutyFinder.findNextRosterEntry(DateTime.now(), duties);
-  }
-}
-
-class UpcomingDuties extends Feature<UpcomingDutiesBloc> {
+class UpcomingDuties extends SignalWidget {
   const UpcomingDuties({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.of(upcomingDutiesProvider);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

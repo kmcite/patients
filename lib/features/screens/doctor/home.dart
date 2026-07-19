@@ -1,61 +1,45 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/hospital_repository.dart';
-import 'package:patients/repositories/settings_repository.dart';
-import 'package:patients/repositories/patients_repository.dart';
+import 'package:navigation/navigation.dart';
+import 'package:patients/business/patients.dart';
+import 'package:patients/business/settings_bloc.dart';
 import 'package:patients/features/app_drawer.dart';
-import 'package:patients/features/investigations.dart';
-import 'package:patients/features/patients/patients.dart';
-import 'package:patients/features/personal/user.dart';
+import 'package:patients/features/new_quick_patient.dart';
 import 'package:patients/features/settings.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class HomeBloc extends Bloc<HomeView> {
-  late final settingsRepository = watch<SettingsRepository>();
-  late final patientsRepository = watch<PatientsRepository>();
-  late final hospital = watch<HospitalRepository>();
-
-  @override
-  void initState() {
-    FlutterNativeSplash.remove();
-  }
-
-  bool get dark => settingsRepository.value == ThemeMode.dark;
-  int get patientsCount => patientsRepository.value.length;
-
-  void toggleDark() {
-    if (dark) {
-      settingsRepository.update(ThemeMode.light);
-    } else {
-      settingsRepository.update(ThemeMode.dark);
-    }
-  }
-}
-
-class HomeView extends Feature<HomeBloc> {
-  const HomeView({super.key});
+class HomeScreen extends SignalWidget {
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final settings = context.of(settingsProvider);
+    final patients = context.of(patientsProvider);
+    final dark = settings.darkSignal.value;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Patients'),
         leading: IconButton(
           icon: const Icon(Icons.menu),
-          onPressed: () => navigator.to(const AppDrawer()),
+          onPressed: () {
+            context.push(AppDrawer());
+          },
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.person),
-            onPressed: () => navigator.to(const UserPage()),
+            onPressed: () {
+              // navigator.to(const UserPage());
+            },
           ),
           IconButton(
-            icon: Icon(controller.dark ? Icons.light_mode : Icons.dark_mode),
-            onPressed: controller.toggleDark,
+            icon: Icon(dark ? Icons.light_mode : Icons.dark_mode),
+            onPressed: () {
+              // controller.toggleDark;
+              settings.onThemeModeToggled();
+            },
           ),
           const SizedBox(width: 8),
         ],
@@ -90,7 +74,7 @@ class HomeView extends Feature<HomeBloc> {
                       ],
                     ),
                     Text(
-                      controller.hospital.name,
+                      settings.hospitalNameSignal.value,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -107,7 +91,7 @@ class HomeView extends Feature<HomeBloc> {
                 Expanded(
                   child: StatCard(
                     title: 'Total Patients',
-                    value: '${controller.patientsCount}',
+                    value: '${patients.patientsCount}',
                     icon: Icons.people,
                     color: theme.colorScheme.primary,
                   ),
@@ -136,7 +120,7 @@ class HomeView extends Feature<HomeBloc> {
                     icon: Icons.people,
                     color: theme.colorScheme.primary,
                     onTap: () {
-                      navigator.to(const PatientsView());
+                      // navigator.to(const PatientsView());
                     }),
                 ActionCard(
                     title: 'Appointments',
@@ -150,14 +134,16 @@ class HomeView extends Feature<HomeBloc> {
                   icon: Icons.science,
                   color: theme.colorScheme.tertiary,
                   onTap: () {
-                    navigator.to(const InvestigationsPage());
+                    // navigator.to(const InvestigationsPage());
                   },
                 ),
                 ActionCard(
                   title: 'Settings',
                   icon: Icons.settings,
                   color: theme.colorScheme.outline,
-                  onTap: () => navigator.to(const SettingsPage()),
+                  onTap: () {
+                    context.push(const SettingsPage());
+                  },
                 ),
               ],
             ),
@@ -165,8 +151,8 @@ class HomeView extends Feature<HomeBloc> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          // await navigator.toDialog<Patient>(const NewQuickPatientView());
+        onPressed: () {
+          context.pushDialog(const NewQuickPatientView());
         },
         icon: const Icon(Icons.add),
         label: const Text('New Patient'),

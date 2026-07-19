@@ -1,17 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/utils/architecture.dart';
 
-@injectable
-class AppointmentsBloc extends Bloc<AppointmentsPage> {
-  void onAppointmentAdded(
-    // Appointment
-    // ignore: strict_top_level_inference
-    appointment,
-  ) {}
-}
-
-class AppointmentsPage extends Feature<AppointmentsBloc> {
+class AppointmentsPage extends StatelessWidget {
   const AppointmentsPage({super.key});
 
   @override

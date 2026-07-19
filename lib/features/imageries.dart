@@ -1,42 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class ImageriesBloc extends Bloc<ImageriesPage> {
-  // late final ImageriesRepository imageriesRepository;
-
-  // @override
-  // void initState() {
-  //   imageriesRepository = watch<ImageriesRepository>();
-  // }
-
-  // bool get loading => imageriesRepository.items.isLoading;
-  // List<Imagery> get imageries => imageriesRepository.items.data ?? [];
-
-  // void put(Imagery imagery) {
-  //   imageriesRepository.put(imagery);
-  // }
-
-  // void remove(Imagery imagery) {
-  //   imageriesRepository.remove(imagery);
-  // }
-
-  // Future<void> pickAndSave() async {
-  //   final pickerResult = await FilePicker.platform.pickFiles();
-  //   if (pickerResult != null) {
-  //     final pickedPath = pickerResult.files.first.path;
-
-  //     if (pickedPath != null) {
-  //       // Create and save imagery
-  //       final imagery = Imagery()..path = pickedPath;
-  //       put(imagery);
-  //     }
-  //   }
-  // }
-}
-
-class ImageriesPage extends Feature<ImageriesBloc> {
+class ImageriesPage extends SignalWidget {
   const ImageriesPage({super.key});
 
   @override

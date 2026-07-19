@@ -1,33 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/calculate_total_duty_hours.dart';
-import 'package:patients/repositories/duties_repository.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:navigation/navigation.dart';
+import 'package:patients/business/duty_roster.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 import 'roster_table.dart';
 
-@injectable
-class DutyRosterBloc extends Bloc<DutyRoster> {
-  late final DutiesRepository dutiesRepository = watch();
-
-  int get totalHours {
-    final duration = caculateTotalDutyHours(dutiesRepository.value);
-    return duration.inHours;
-  }
-}
-
-class DutyRoster extends Feature<DutyRosterBloc> {
+class DutyRoster extends SignalWidget {
   const DutyRoster({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final controller = context.of(dutyRosterProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Duty Roster'),
         leading: IconButton(
           icon: const Icon(Icons.close),
-          onPressed: navigator.back,
+          onPressed: context.pop,
         ),
       ),
       body: ListView(

@@ -1,7 +1,8 @@
 import 'package:patients/models/duty.dart';
-import 'package:injectable/injectable.dart';
+import 'package:patients/utils/locator.dart';
 
-@singleton
+final upcomingDutyFinderProvider = provider((ref) => UpcomingDutyFinder());
+
 class UpcomingDutyFinder {
   Duty? findNextRosterEntry(
     DateTime currentDateTime,

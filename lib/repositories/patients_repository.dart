@@ -1,34 +1,37 @@
-import 'package:objectbox/objectbox.dart';
-import 'package:patients/utils/get.dart';
-import 'package:patients/utils/services/repository.dart';
+import 'dart:async';
+
+import 'package:patients/utils/locator.dart';
+import 'package:patients/utils/store_service.dart';
+import 'package:signals_flutter/signals_flutter.dart';
+
 import '../models/patient.dart';
-import 'package:injectable/injectable.dart';
 
-@singleton
-class PatientsRepository extends Repository<List<PatientNew>> {
-  Future<Iterable<PatientNew>> getAll() async {
-    return get<Store>().box<PatientNew>().getAll();
+final patientsRepositoryProvider =
+    provider((ref) => PatientsRepository(ref(storeServiceProvider)));
+
+class PatientsRepository {
+  final StoreService storeService;
+  StreamSubscription? streamSubscription;
+  PatientsRepository(this.storeService) {
+    streamSubscription = storeService
+        .watch<PatientNew>()
+        .listen((data) => patientsSignal.set(data));
+  }
+  final patientsSignal = signal(<PatientNew>[]);
+  late final searchByName = (String name) => computed(
+        () => patientsSignal.where(
+          (pt) => pt.name.contains(name),
+        ),
+      );
+  Future<int> put(PatientNew patientNew) async {
+    return await storeService.put<PatientNew>(patientNew);
   }
 
-  @override
-  final List<PatientNew> initialState = get<Store>().box<PatientNew>().getAll();
-  Iterable<PatientNew> searchByName(String name) {
-    return initialState.where((pt) => pt.name.contains(name));
+  Future<void> dispose() async {
+    await streamSubscription?.cancel();
   }
-
-  R when<R>({
-    required R Function(dynamic error, dynamic message)? error,
-    required R Function(dynamic patients)? data,
-    required R Function() empty,
-  }) {
-    throw UnimplementedError();
-  }
-
-  // Resource<List<PatientNew>> get patients => items;
 }
 
-@singleton
-class VisitsRepository extends Repository<List<Visit>> {
-  @override
-  final List<Visit> initialState = get<Store>().box<Visit>().getAll();
+class VisitsRepository {
+  final visitsSignal = signal(<Visit>[]);
 }

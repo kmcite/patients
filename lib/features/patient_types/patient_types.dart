@@ -15,18 +15,9 @@
 //     );
 
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class PatientTypesBloc extends Bloc<PatientTypesPage> {
-  // late final patientTypesRepository = watch<PatientTypesRepository>();
-  // void onPatientTypeAdded(PatientType patientType) {
-  //   patientTypesRepository.put(patientType);
-  // }
-}
-
-class PatientTypesPage extends Feature<PatientTypesBloc> {
+class PatientTypesPage extends SignalWidget {
   const PatientTypesPage({super.key});
 
   @override

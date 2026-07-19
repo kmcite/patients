@@ -1,19 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/features/appointments.dart';
-import 'package:patients/features/investigations.dart';
-import 'package:patients/features/patient_types/patient_types.dart';
-import 'package:patients/features/patients/patients.dart';
-import 'package:patients/features/personal/duty_roster.dart';
-import 'package:patients/features/settings.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:navigation/navigation.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class AppDrawerBloc extends Bloc<AppDrawer> {
-  // Simple bloc for drawer - no specific logic needed
-}
-
-class AppDrawer extends Feature<AppDrawerBloc> {
+class AppDrawer extends SignalWidget {
   const AppDrawer({super.key});
 
   @override
@@ -27,7 +16,7 @@ class AppDrawer extends Feature<AppDrawerBloc> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () => navigator.back(),
+            onPressed: () => context.pop(),
           ),
           const SizedBox(width: 8),
         ],
@@ -69,8 +58,8 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Patients',
                   'Manage patient records',
                   () {
-                    navigator.back();
-                    navigator.to(const PatientsView());
+                    // navigator.back();
+                    // navigator.to(const PatientsView());
                   },
                 ),
                 MenuItemView(
@@ -78,9 +67,9 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Appointments',
                   'Schedule and manage appointments',
                   () {
-                    navigator.back();
-                    navigator.to(
-                        const AppointmentsPage()); // Navigate to appointments page
+                    // navigator.back();
+                    // navigator.to(
+                    //     const AppointmentsPage()); // Navigate to appointments page
                   },
                 ),
                 MenuItemView(
@@ -88,8 +77,8 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Investigations',
                   'Lab tests and medical investigations',
                   () {
-                    navigator.back();
-                    navigator.to(const InvestigationsPage());
+                    // navigator.back();
+                    // navigator.to(const InvestigationsPage());
                   },
                 ),
                 MenuItemView(
@@ -97,7 +86,7 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Medications',
                   'Prescription and medication management',
                   () {
-                    navigator.back();
+                    // navigator.back();
                     // navigator.to(
                     //   const MedicationsPage(),
                     // ); // Navigate to medications page
@@ -108,10 +97,10 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Patient Types',
                   'Manage patient categories',
                   () {
-                    navigator.back();
-                    navigator.to(
-                      const PatientTypesPage(),
-                    ); // Navigate to patient types page
+                    // navigator.back();
+                    // navigator.to(
+                    //   const PatientTypesPage(),
+                    // ); // Navigate to patient types page
                   },
                 ),
                 MenuItemView(
@@ -119,8 +108,8 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Duty Roster',
                   'Staff duty scheduling',
                   () {
-                    navigator.back();
-                    navigator.to(const DutyRoster());
+                    // navigator.back();
+                    // navigator.to(const DutyRoster());
                   },
                 ),
                 const Divider(height: 0),
@@ -129,8 +118,8 @@ class AppDrawer extends Feature<AppDrawerBloc> {
                   'Settings',
                   'App preferences and configuration',
                   () {
-                    navigator.back();
-                    navigator.to(const SettingsPage());
+                    // navigator.back();
+                    // navigator.to(const SettingsPage());
                   },
                 ),
               ],

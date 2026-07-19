@@ -1,49 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/patients_repository.dart';
+import 'package:patients/business/edit_patient_2.dart';
 import 'package:patients/models/patient.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class EditPatientBloc extends Bloc<EditPatientView> {
-  late PatientsRepository patientsRepository = watch();
-  late PatientNew patient = widget.patient;
-
-  void onNameChanged(String name) {
-    patient.name = name;
-    notifyListeners();
-  }
-
-  void onEmailChanged(String email) {
-    // patient.email = email;
-    notifyListeners();
-  }
-
-  void onPhoneChanged(String phone) {
-    // patient.contact.target!.mnp = phone;
-    notifyListeners();
-  }
-
-  void onPatientSaved() {
-    // patientsRepository.put(patient);
-    navigator.back();
-  }
-}
-
-class EditPatientView extends Feature<EditPatientBloc> {
+class EditPatientView extends SignalWidget {
   final PatientNew patient;
 
   const EditPatientView({super.key, required this.patient});
-
   @override
   Widget build(BuildContext context) {
+    final editPatient = context.of(editPatientProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(patient.name),
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
-            onPressed: controller.onPatientSaved,
+            onPressed: editPatient.onPatientSaved,
             tooltip: 'Save',
           ),
           const SizedBox(width: 8),
@@ -56,7 +30,7 @@ class EditPatientView extends Feature<EditPatientBloc> {
           children: [
             TextFormField(
               initialValue: patient.name,
-              onChanged: (value) => controller.onNameChanged(value),
+              onChanged: (value) => editPatient.onNameChanged(value),
             ),
             // TextFormField(
             //   initialValue: patient.email,

@@ -3,106 +3,12 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:intl/intl.dart';
+import 'package:patients/business/visit_bloc.dart';
 import 'package:patients/models/patient.dart';
-import 'package:patients/repositories/patients_repository.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class VisitBloc extends Bloc<VisitForm> {
-  late VisitsRepository visitsRepository = watch();
-  late PatientsRepository patientsRepository = watch();
-  List<PatientNew> get patients => patientsRepository.value;
-
-  late final Visit _visit = widget.initialVisit ?? Visit();
-  late final _dateFormat = DateFormat('MMM d, y - hh:mm a');
-  late PatientNew? patient = widget.patient ?? _visit.patient.target;
-  String get encounterType => _visit.encounterType;
-  String get diagnosis => _visit.diagnosis;
-  String get management => _visit.management;
-  String get examination => _visit.examination;
-  String get presentation => _visit.presentation;
-  String get investigation => _visit.investigation;
-  DateTime get when => _visit.when;
-  String get formedWhen => _dateFormat.format(_visit.when);
-  int? get patientId => patient?.id;
-
-  PatientNew? getById(int id) {
-    return null;
-
-    // return patientsRepository.getById(id);
-  }
-
-  void onPatientChanged(int? patient) {
-    if (patient == null) return;
-    // final pt = patientsRepository.getById(patient);
-    // _visit.patient.target = pt;
-    notifyListeners();
-  }
-
-  void onEncounterTypeChanged(String encounterType) {
-    _visit.encounterType = encounterType;
-    notifyListeners();
-  }
-
-  void onDiagnosisChanged(String diagnosis) {
-    _visit.diagnosis = diagnosis;
-    notifyListeners();
-  }
-
-  void onManagementChanged(String management) {
-    _visit.management = management;
-    notifyListeners();
-  }
-
-  void onWhenChanged(DateTime when) async {
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _visit.when,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
-    if (date == null) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_visit.when),
-    );
-    if (time != null) {
-      final newDateTime = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-      _visit.when = newDateTime;
-    }
-    notifyListeners();
-  }
-
-  void onSaved() {
-    // visitsRepository.put(_visit);
-    navigator.back();
-  }
-
-  void onInvestigationChanged(String value) {
-    _visit.investigation = value;
-    notifyListeners();
-  }
-
-  void onPresentationChanged(String value) {
-    _visit.presentation = value;
-    notifyListeners();
-  }
-
-  void onExaminationChanged(String value) {
-    _visit.examination = value;
-    notifyListeners();
-  }
-}
-
-class VisitForm extends Feature<VisitBloc> {
+class VisitForm extends SignalWidget {
   final PatientNew? patient;
   final Visit? initialVisit;
 
@@ -114,6 +20,7 @@ class VisitForm extends Feature<VisitBloc> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.of(visitProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -122,7 +29,7 @@ class VisitForm extends Feature<VisitBloc> {
         actions: [
           IconButton(
             icon: const Icon(Icons.save),
-            onPressed: controller.onSaved,
+            onPressed: () => controller.onSaved(context),
           ),
           const SizedBox(width: 8),
         ],
@@ -160,7 +67,7 @@ class VisitForm extends Feature<VisitBloc> {
 
             // Encounter Type
             DropdownButtonFormField<String>(
-              initialValue: controller._visit.encounterType,
+              initialValue: controller.visit.encounterType,
               decoration: const InputDecoration(
                 labelText: 'Encounter Type',
               ),
@@ -184,7 +91,7 @@ class VisitForm extends Feature<VisitBloc> {
               ],
               onChanged: (value) {
                 if (value != null) {
-                  controller._visit.encounterType = value;
+                  controller.visit.encounterType = value;
                 }
               },
               validator: (value) {

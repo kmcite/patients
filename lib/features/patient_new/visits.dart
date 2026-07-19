@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/models/patient.dart';
-import 'package:patients/repositories/patients_repository.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:navigation/navigation.dart';
+import 'package:patients/business/visits_bloc.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
 import 'visit_form.dart';
 
-class VisitsView extends Feature<VisitsBloc> {
+class VisitsView extends SignalWidget {
   const VisitsView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.of(visitsProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Visits'),
@@ -27,7 +28,7 @@ class VisitsView extends Feature<VisitsBloc> {
                 visit.patient.target?.name ?? 'Unknown',
               ),
               onTap: () {
-                navigator.to(
+                context.push(
                   VisitForm(initialVisit: visit),
                 );
               },
@@ -37,17 +38,5 @@ class VisitsView extends Feature<VisitsBloc> {
         ),
       ),
     );
-  }
-}
-
-@injectable
-class VisitsBloc extends Bloc<VisitsView> {
-  late VisitsRepository visitsRepository = watch();
-
-  List<Visit> get visits => visitsRepository.value;
-
-  void onVisitRemoved(Visit visit) {
-    // visitsRepository.remove(visit);
-    notifyListeners();
   }
 }

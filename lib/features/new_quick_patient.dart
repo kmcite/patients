@@ -1,66 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/patients_repository.dart';
-import 'package:patients/models/patient.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/business/new_quick_patient_bloc.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class NewQuickPatientBloc extends Bloc<NewQuickPatientView> {
-  late PatientsRepository patientsRepository = watch();
-
-  String name = '';
-  String email = '';
-  String complaints = '';
-
-  @override
-  void initState() {
-    patientsRepository = watch<PatientsRepository>();
-  }
-
-  Future<void> onPatientAdded() async {
-    final patient = PatientNew()..name = name
-        // ..email = email
-        // ..complaints = complaints
-        ;
-
-    // Check if email is already taken
-    final existingPatients = patientsRepository.value;
-    final isEmailTaken = existingPatients.any((p) => p.name == patient.name);
-
-    if (isEmailTaken) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email already taken')),
-      );
-      return;
-    }
-
-    // patientsRepository.add(patient);
-    navigator.back();
-  }
-
-  void onCancelled() => navigator.back();
-
-  void onNameChanged(String name) {
-    this.name = name;
-    notifyListeners();
-  }
-
-  void onEmailChanged(String email) {
-    this.email = email;
-    notifyListeners();
-  }
-
-  void onComplaintsChanged(String complaints) {
-    this.complaints = complaints;
-    notifyListeners();
-  }
-}
-
-class NewQuickPatientView extends Feature<NewQuickPatientBloc> {
+class NewQuickPatientView extends SignalWidget {
   const NewQuickPatientView({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.of(newQuickPatientProvider);
     final theme = Theme.of(context);
     return Dialog(
       child: Padding(
@@ -86,7 +34,7 @@ class NewQuickPatientView extends Feature<NewQuickPatientBloc> {
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.close),
-                  onPressed: controller.onCancelled,
+                  onPressed: () => controller.onCancelled(context),
                 ),
               ],
             ),
@@ -145,13 +93,13 @@ class NewQuickPatientView extends Feature<NewQuickPatientBloc> {
               children: [
                 Expanded(
                   child: FilledButton(
-                    onPressed: controller.onCancelled,
+                    onPressed: () => controller.onCancelled(context),
                     child: const Text('Cancel'),
                   ),
                 ),
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: controller.onPatientAdded,
+                    onPressed: () => controller.onPatientAdded(context),
                     icon: const Icon(Icons.add),
                     label: const Text('New Patient'),
                   ),

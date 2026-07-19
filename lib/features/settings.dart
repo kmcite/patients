@@ -1,62 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/hospital_repository.dart';
-import 'package:patients/repositories/settings_repository.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:navigation/navigation.dart';
+import 'package:patients/business/authentication.dart';
+import 'package:patients/business/settings_bloc.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class SettingsBloc extends Bloc<SettingsPage> {
-  late final settingsRepository = watch<SettingsRepository>();
-  late final hospitalRepository = watch<HospitalRepository>();
-  // late final authenticationRepository = watch<AuthenticationRepository>();
-
-  String get hospitalName => hospitalRepository.name;
-  String get hospitalCity => hospitalRepository.city;
-  String get hospitalInfo => hospitalRepository.info;
-  ThemeMode get themeMode => settingsRepository.value;
-
-  void onHospitalNameChanged(String name) {
-    hospitalRepository.onNameChanged(name);
-  }
-
-  void onHospitalCityChanged(String name) {
-    hospitalRepository.onCityChanged(name);
-  }
-
-  void onHospitalInfoChanged(String name) {
-    hospitalRepository.onInfoChanged(name);
-  }
-
-  void onThemeModeChanged(ThemeMode? mode) {
-    settingsRepository.update(mode!);
-  }
-
-  void onThemeModeToggled() {
-    settingsRepository.update(
-      themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light,
-    );
-  }
-
-  Future<void> onLoggedOut() async {
-    // await authenticationRepository.logout();
-    // await navigator.toAndRemoveUntil(AuthenticationView());
-  }
-
-  // bool get isAuthenticated => authenticationRepository.isAuthenticated;
-  // String get userName =>
-  //       authenticationRepository.currentUser?.name ?? 'Unknown';
-  // String get userEmail =>
-  //     authenticationRepository.currentUser?.email ?? 'Unknown';
-  // String get userType =>
-  //     authenticationRepository.currentUser?.userType.name ?? 'Unknown';
-}
-
-class SettingsPage extends Feature<SettingsBloc> {
+class SettingsPage extends SignalWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final authentication = context.of(authenticationProvider);
+    final settings = context.of(settingsProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +20,7 @@ class SettingsPage extends Feature<SettingsBloc> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: controller.onLoggedOut,
+            onPressed: () => authentication.logout(() => context.popToRoot()),
             tooltip: 'Logout',
           ),
           const SizedBox(width: 8),
@@ -102,9 +58,10 @@ class SettingsPage extends Feature<SettingsBloc> {
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
-                    onPressed: controller.onThemeModeToggled,
-                    child: Text(controller.themeMode.name.toUpperCase()),
+                    onPressed: settings.onThemeModeToggled,
+                    child: Text(settings.themeModeSignal().name.toUpperCase()),
                   ),
+                  SizedBox(height: 4),
                 ],
               ),
             ),
@@ -136,31 +93,31 @@ class SettingsPage extends Feature<SettingsBloc> {
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    initialValue: controller.hospitalName,
+                    initialValue: settings.hospitalNameSignal(),
                     decoration: const InputDecoration(
                       labelText: 'Hospital / Clinic Name',
                       prefixIcon: Icon(Icons.business),
                     ),
-                    onChanged: controller.onHospitalNameChanged,
+                    onChanged: settings.onHospitalNameChanged,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    initialValue: controller.hospitalCity,
+                    initialValue: settings.hospitalCitySignal(),
                     decoration: const InputDecoration(
                       labelText: 'City',
                       prefixIcon: Icon(Icons.location_city),
                     ),
-                    onChanged: controller.onHospitalCityChanged,
+                    onChanged: settings.onHospitalCityChanged,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
-                    initialValue: controller.hospitalInfo,
+                    initialValue: settings.hospitalInfoSignal(),
                     decoration: const InputDecoration(
                       labelText: 'Additional Information',
                       prefixIcon: Icon(Icons.info),
                     ),
                     maxLines: 3,
-                    onChanged: controller.onHospitalInfoChanged,
+                    onChanged: settings.onHospitalInfoChanged,
                   ),
                 ],
               ),

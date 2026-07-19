@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:patients/utils/architecture.dart';
 
 class AddRecordView extends StatefulWidget {
   final int patientId;
@@ -58,7 +57,7 @@ class _AddRecordViewState extends State<AddRecordView> {
   void onFormSubmitted() {
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
-      logInfo('Submitting record: $_formData');
+      // logInfo('Submitting record: $_formData');
       Navigator.of(context).pop(true); // Return success
     }
   }

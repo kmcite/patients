@@ -1,48 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/duties_repository.dart';
+import 'package:patients/business/roster_table_bloc.dart';
 import 'package:patients/models/duty.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 import 'table_cell_builder.dart';
 
-@injectable
-class RosterTableBloc extends Bloc<RosterTable> {
-  late final DutiesRepository dutiesRepository;
-
-  @override
-  void initState() {
-    dutiesRepository = watch<DutiesRepository>();
-  }
-
-  List<Duty> get duties => dutiesRepository.value;
-
-  void toggleDuty(DayType day, ShiftType shift) {
-    // try {
-    //   final existingDuty = duties.firstWhere(
-    //     (duty) => duty.dayType() == day && duty.shiftType() == shift,
-    //   );
-    //   // dutiesRepository.removeDuty(existingDuty);
-    // } catch (e) {
-    //   // Duty doesn't exist, create new one
-    //   final newDuty = Duty()
-    //     ..dayType(day)
-    //     ..shiftType(shift);
-    //   // dutiesRepository.addDuty(newDuty);
-    // }
-  }
-
-  bool isDutyScheduled(DayType day, ShiftType shift) {
-    return duties.any(
-      (duty) => duty.dayType() == day && duty.shiftType() == shift,
-    );
-  }
-}
-
-class RosterTable extends Feature<RosterTableBloc> {
+class RosterTable extends SignalWidget {
   const RosterTable({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.of(rosterTableProvider);
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Table(

@@ -1,26 +1,22 @@
-import 'package:injectable/injectable.dart';
-import 'package:patients/utils/services/repository.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@singleton
-class HospitalRepository extends Repository {
-  String name = 'Emergency and Trauma Center';
-  String city = 'Dhaka';
-  String info = 'Emergency and Trauma Center';
+final hospitalRepositoryProvider = provider((ref) => HospitalRepository());
+
+class HospitalRepository {
+  final nameSignal = signal('');
+  final citySignal = signal('');
+  final infoSignal = signal('');
+
   void onNameChanged(String name) {
-    this.name = name;
-    // notifyListeners();
+    nameSignal.value = name;
   }
 
   void onCityChanged(String city) {
-    this.city = city;
-    // notifyListeners();
+    citySignal.value = city;
   }
 
   void onInfoChanged(String info) {
-    this.info = info;
-    // notifyListeners();
+    infoSignal.value = info;
   }
-
-  @override
-  late final initialState = (name: name, city: city, info: info);
 }

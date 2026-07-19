@@ -1,35 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
-import 'package:patients/repositories/user_repository.dart';
+import 'package:patients/business/user_bloc.dart';
 import 'package:patients/models/user.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class UserBloc extends Bloc<UserPage> {
-  late final UserRepository userRepository;
-
-  @override
-  void initState() {
-    userRepository = watch<UserRepository>();
-  }
-
-  Duration get jobDuration => userRepository.value.jobDuration;
-  String get name => userRepository.value.name;
-  ShowDurationIn get showDurationIn => userRepository.value.showDurationIn;
-  DateTime get jobStartedOn => userRepository.value.jobStartedOn;
-
-  void setName(String name) => userRepository.setName(name);
-  void setJobStartedOn(DateTime date) => userRepository.setJobStartedOn(date);
-  void toggleShowDurationIn() => userRepository.toggleShowDurationIn();
-}
-
-class UserPage extends Feature<UserBloc> {
+class UserPage extends SignalWidget {
   const UserPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final controller = context.of(userProvider);
     final duration = controller.jobDuration;
 
     return Scaffold(

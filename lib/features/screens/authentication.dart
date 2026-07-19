@@ -1,59 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
-import 'package:patients/repositories/patients_repository.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/business/authentication.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 
-@injectable
-class AuthenticationBloc extends Bloc<AuthenticationView> {
-  // late final authenticationRepository = watch<AuthenticationRepository>();
-  late final patientsRepository = watch<PatientsRepository>();
-
-  int selectedIndex = 0;
-
-  String name = 'Adn';
-  String email = 'adn@gmail.com';
-  String password = '1234';
-  void onNameChanged(String name) {
-    this.name = name;
-    notifyListeners();
-  }
-
-  void onEmailChanged(String email) {
-    this.email = email;
-    notifyListeners();
-  }
-
-  void onPasswordChanged(String password) {
-    this.password = password;
-    notifyListeners();
-  }
-
-  void setIndex(int index) {
-    selectedIndex = index;
-    notifyListeners();
-  }
-
-  Future<void> login() async {
-    // final result = await authenticationRepository.login(email, password);
-    // if (result) {
-    //   navigator.to(HomeView());
-    // }
-  }
-
-  Future<void> bypassLogin() async {
-    // await authenticationRepository.login('adn@gmail.com', '1234');
-  }
-
-  bool get invalidCredentials {
-    return email.isEmpty || password.isEmpty;
-  }
-}
-
-class AuthenticationView extends Feature<AuthenticationBloc> {
-  const AuthenticationView({super.key});
+class AuthenticationScreen extends SignalWidget {
+  const AuthenticationScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final authentication = context.of(authenticationProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Authentication'),
@@ -73,12 +28,12 @@ class AuthenticationView extends Feature<AuthenticationBloc> {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => controller.setIndex(0),
+                          onPressed: () => authentication.indexSignal.set(0),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: controller.selectedIndex == 0
+                            backgroundColor: authentication.indexSignal() == 0
                                 ? Theme.of(context).colorScheme.primary
                                 : Theme.of(context).colorScheme.surface,
-                            foregroundColor: controller.selectedIndex == 0
+                            foregroundColor: authentication.indexSignal() == 0
                                 ? Theme.of(context).colorScheme.onPrimary
                                 : Theme.of(context).colorScheme.onSurface,
                           ),
@@ -88,12 +43,12 @@ class AuthenticationView extends Feature<AuthenticationBloc> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () => controller.setIndex(1),
+                          onPressed: () => authentication.indexSignal.set(1),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: controller.selectedIndex == 1
+                            backgroundColor: authentication.indexSignal() == 1
                                 ? Theme.of(context).colorScheme.primary
                                 : Theme.of(context).colorScheme.surface,
-                            foregroundColor: controller.selectedIndex == 1
+                            foregroundColor: authentication.indexSignal() == 1
                                 ? Theme.of(context).colorScheme.onPrimary
                                 : Theme.of(context).colorScheme.onSurface,
                           ),
@@ -112,8 +67,8 @@ class AuthenticationView extends Feature<AuthenticationBloc> {
                   child: Column(
                     children: [
                       TextFormField(
-                        onChanged: controller.onNameChanged,
-                        initialValue: controller.name,
+                        onChanged: authentication.name.set,
+                        initialValue: authentication.name(),
                         decoration: const InputDecoration(
                           labelText: 'Name',
                           border: OutlineInputBorder(),
@@ -121,8 +76,8 @@ class AuthenticationView extends Feature<AuthenticationBloc> {
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
-                        onChanged: controller.onEmailChanged,
-                        initialValue: controller.email,
+                        onChanged: authentication.email.set,
+                        initialValue: authentication.email(),
                         decoration: const InputDecoration(
                           labelText: 'Email',
                           border: OutlineInputBorder(),
@@ -131,8 +86,8 @@ class AuthenticationView extends Feature<AuthenticationBloc> {
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
-                        onChanged: controller.onPasswordChanged,
-                        initialValue: controller.password,
+                        onChanged: authentication.password.set,
+                        initialValue: authentication.password(),
                         decoration: const InputDecoration(
                           labelText: 'Password',
                           border: OutlineInputBorder(),
@@ -146,12 +101,13 @@ class AuthenticationView extends Feature<AuthenticationBloc> {
 
               // Action buttons
               FilledButton(
-                onPressed:
-                    controller.invalidCredentials ? null : controller.login,
+                onPressed: authentication.invalidCredentials()
+                    ? null
+                    : authentication.login,
                 child: const Text('Login'),
               ),
               OutlinedButton(
-                onPressed: controller.bypassLogin,
+                onPressed: authentication.bypassLogin,
                 child: const Text('Bypass Login'),
               ),
             ],

@@ -1,43 +1,15 @@
 // lib/ui/patients/patient/patient_screen.dart
 import 'package:flutter/material.dart';
-import 'package:injectable/injectable.dart';
 import 'package:intl/intl.dart';
+import 'package:navigation/navigation.dart';
 import 'package:patients/features/patient_new/edit_patient.dart';
+import 'package:patients/business/patient_new_bloc.dart';
 import 'package:patients/features/patient_new/visit_form.dart';
-import 'package:patients/repositories/patients_repository.dart';
-import 'package:patients/utils/architecture.dart';
+import 'package:patients/utils/locator.dart';
+import 'package:signals_flutter/signals_flutter.dart';
 import '../../models/patient.dart';
 
-@injectable
-class PatientNewBloc extends Bloc<PatientNewView> {
-  late PatientsRepository patientsRepository = watch();
-  late VisitsRepository visitsRepository = watch();
-
-  PatientNew get patient => widget.patient;
-
-  List<Visit> get visits => visitsRepository.value;
-  List<PatientNew> get patients => patientsRepository.value;
-
-  // late final PatientsRepository patientsRepository = watch();
-  void onVisitSaved(Visit visit) {
-    // Always set the forward relation
-    visit.patient.target = patient;
-    // visitsRepository.put(visit);
-    // No need to put patient here, backlink updates automatically
-    notifyListeners();
-  }
-
-  void onPatientRemoved() {
-    // Cascade delete all visits of this patient
-    // for (final v in patient.visits) {
-    //   // visitsRepository.remove(v);
-    // }
-    // patientsRepository.remove(patient);
-    notifyListeners();
-  }
-}
-
-class PatientNewView extends Feature<PatientNewBloc> {
+class PatientNewView extends SignalWidget {
   final PatientNew patient;
 
   const PatientNewView({
@@ -47,6 +19,7 @@ class PatientNewView extends Feature<PatientNewBloc> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.of(patientNewProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Patient Details'),
@@ -55,14 +28,14 @@ class PatientNewView extends Feature<PatientNewBloc> {
             icon: const Icon(Icons.delete),
             onPressed: () {
               controller.onPatientRemoved();
-              navigator.back();
+              context.pop();
             },
           ),
           const SizedBox(width: 8),
           IconButton(
             icon: const Icon(Icons.edit),
             onPressed: () {
-              navigator.to(
+              context.push(
                 EditPatientView(patient: patient),
               );
             },
@@ -105,7 +78,7 @@ class PatientNewView extends Feature<PatientNewBloc> {
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // adding new visitation to a patient
-          navigator.to(
+          context.push(
             VisitForm(
               patient: patient,
             ),
@@ -179,7 +152,7 @@ class PatientNewView extends Feature<PatientNewBloc> {
           ],
         ),
         onTap: () {
-          navigator.to(
+          context.push(
             VisitForm(initialVisit: visit),
           );
         },
