@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
-import 'package:patients/business/authentication.dart';
-import 'package:patients/business/settings_bloc.dart';
+import 'package:patients/business/settings.dart';
+import 'package:patients/features/screens/authentication.dart';
 import 'package:patients/utils/locator.dart';
+import 'package:patients/utils/signal_observer.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 import 'package:yaru/yaru.dart';
 
 void main() async {
-  SignalsObserver.instance = null;
-  runApp(const ProviderScope(child: ApplicationView()));
+  WidgetsFlutterBinding.ensureInitialized();
+  SignalsObserver.instance = Logger();
+  runApp(
+    ProviderScope(
+      container: ProviderContainer(),
+      child: ApplicationView(),
+    ),
+  );
 }
 
 class ApplicationView extends SignalWidget {
@@ -19,14 +26,13 @@ class ApplicationView extends SignalWidget {
     FlutterNativeSplash.remove();
 
     final settings = context.of(settingsProvider);
-    final authentication = context.of(authenticationProvider);
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: authentication.view(),
+      home: AuthenticationScreen(),
       theme: yaruLight,
       darkTheme: yaruDark,
-      themeMode: settings.themeModeSignal.value,
+      themeMode: settings.themeMode(),
     );
   }
 }

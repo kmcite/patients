@@ -3,8 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  objectbox_flutter_libs
   screen_retriever_windows
+  shared_database_windows
   window_manager
 )
 

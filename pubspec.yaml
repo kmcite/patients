@@ -1,22 +1,21 @@
 name: patients
 description: A new Flutter project.
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.4+1
 
 environment:
-  sdk: ^3.6.0
+  sdk: ^3.12.0
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
-  path_provider: ^2.1.5
   uuid: ^4.4.0
   colornames: ^0.2.0
   intl: ^0.20.2
   flutter_native_splash: ^2.4.1
   package_info_plus: ^10.2.1
-  objectbox: ^5.1.0
-  objectbox_flutter_libs: ^5.1.0
+  shared_database:
+    path: ../../next_generation/shared_database
   file_picker: ^12.0.0-beta.7
   path: ^1.9.1
   font_awesome_flutter: ^11.0.0
@@ -26,9 +25,7 @@ dependencies:
   navigation:
     path: C://Users//Adn//Desktop//projects//navigation
 dev_dependencies:
-  objectbox_generator: ^5.1.0
   flutter_lints: ^6.0.0
-  build_runner: ^2.3.3
   flutter_launcher_icons: ^0.14.1
 
 flutter:

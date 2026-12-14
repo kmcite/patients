@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:navigation/navigation.dart';
 import 'package:patients/business/patients.dart';
-import 'package:patients/business/settings_bloc.dart';
+import 'package:patients/business/settings.dart';
 import 'package:patients/features/app_drawer.dart';
 import 'package:patients/features/new_quick_patient.dart';
 import 'package:patients/features/settings.dart';
 import 'package:patients/utils/locator.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
-class HomeScreen extends SignalWidget {
-  const HomeScreen({super.key});
+class DoctorShellScreen extends SignalWidget {
+  const DoctorShellScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class HomeScreen extends SignalWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Patients'),
+        title: const Text('Wellcome doctor'),
         leading: IconButton(
           icon: const Icon(Icons.menu),
           onPressed: () {
@@ -116,19 +116,21 @@ class HomeScreen extends SignalWidget {
               mainAxisSpacing: 8,
               children: [
                 ActionCard(
-                    title: 'Patients',
-                    icon: Icons.people,
-                    color: theme.colorScheme.primary,
-                    onTap: () {
-                      // navigator.to(const PatientsView());
-                    }),
+                  title: 'Patients',
+                  icon: Icons.people,
+                  color: theme.colorScheme.primary,
+                  onTap: () {
+                    // navigator.to(const PatientsView());
+                  },
+                ),
                 ActionCard(
-                    title: 'Appointments',
-                    icon: Icons.calendar_today,
-                    color: theme.colorScheme.secondary,
-                    onTap: () {
-                      // navigator.to(const AppointmentsPage());
-                    }),
+                  title: 'Appointments',
+                  icon: Icons.calendar_today,
+                  color: theme.colorScheme.secondary,
+                  onTap: () {
+                    // navigator.to(const AppointmentsPage());
+                  },
+                ),
                 ActionCard(
                   title: 'Investigations',
                   icon: Icons.science,

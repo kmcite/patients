@@ -37,8 +37,8 @@ class PatientsScreen extends SignalWidget {
               padding: const EdgeInsets.all(16),
               itemCount: patients.patientsRepository.patientsSignal().length,
               itemBuilder: (context, index) {
-                final patient =
-                    patients.patientsRepository.patientsSignal.elementAt(index);
+                final patient = patients.patientsRepository.patientsSignal
+                    .elementAt(index);
                 return ListTile(
                   leading: CircleAvatar(
                     backgroundColor: Theme.of(context).colorScheme.primary,
@@ -63,8 +63,9 @@ class PatientsScreen extends SignalWidget {
                       Text(
                         patient.dateOfBirth == null
                             ? 'Unknown'
-                            : DateFormat('MMM d, y')
-                                .format(patient.dateOfBirth!),
+                            : DateFormat(
+                                'MMM d, y',
+                              ).format(patient.dateOfBirth!),
                       ),
                     ],
                   ),

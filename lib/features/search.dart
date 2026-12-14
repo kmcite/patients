@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:patients/business/search_bloc.dart';
+import 'package:patients/business/search.dart';
 import 'package:patients/features/patients/edit_patient.dart';
 import 'package:patients/utils/locator.dart';
 import 'package:signals_flutter/signals_flutter.dart';
@@ -43,7 +43,8 @@ class SearchPage extends SignalWidget {
                     itemCount: search.searchResultsSignal.length,
                     itemBuilder: (context, index) {
                       return EditPatientView(
-                          patient: search.searchResultsSignal[index]);
+                        patient: search.searchResultsSignal[index],
+                      );
                     },
                   ),
           ),

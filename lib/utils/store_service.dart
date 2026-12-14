@@ -1,68 +1,132 @@
-import 'package:objectbox/objectbox.dart' show Store, Box;
-import 'package:package_info_plus/package_info_plus.dart' show PackageInfo;
-import 'package:path/path.dart' show join;
-import 'package:path_provider/path_provider.dart'
-    show getApplicationDocumentsDirectory;
-import 'package:patients/objectbox.g.dart' show openStore;
+import 'dart:async';
+
+import 'package:patients/models/patient.dart';
 import 'package:patients/utils/locator.dart';
+import 'package:shared_database/shared_database.dart';
 
 final storeServiceProvider = provider((ref) => StoreService());
 
 class StoreService {
-  Store? _store;
-  Future<Store>? _opening;
+  static const _patientCollection = 'patients_patient_new';
+  static const _visitCollection = 'patients_visit';
 
-  /// Returns the opened store.
-  Future<Store> get store async {
-    if (_store != null) return _store!;
+  var _initialized = false;
+  final _patientController = StreamController<List<PatientNew>>.broadcast();
+  final _visitController = StreamController<List<Visit>>.broadcast();
 
-    return _opening ??= _open();
+  List<PatientNew> _patients = [];
+  List<Visit> _visits = [];
+
+  Future<void> _ensureInit() async {
+    if (_initialized) return;
+    await SharedDatabase.open();
+    await SharedDatabase.ensureCollection(_patientCollection);
+    await SharedDatabase.ensureCollection(_visitCollection);
+    await _reload();
+    SharedDatabase.watchCollection(_patientCollection).listen((_) => _reload());
+    SharedDatabase.watchCollection(_visitCollection).listen((_) => _reload());
+    _initialized = true;
   }
 
-  Future<Store> _open() async {
-    final appInfo = await PackageInfo.fromPlatform();
-    final directory = await getApplicationDocumentsDirectory();
+  Future<void> _reload() async {
+    final patientRecords = await SharedDatabase.getAll(_patientCollection);
+    final visitRecords = await SharedDatabase.getAll(_visitCollection);
 
-    final store = await openStore(
-      directory: join(directory.path, appInfo.appName),
-    );
+    _patients = patientRecords
+        .map(
+          (r) => PatientNew.fromJson({
+            ...r.data,
+            'id': int.tryParse(r.id) ?? r.data['id'],
+          }),
+        )
+        .toList();
+    _visits = visitRecords
+        .map(
+          (r) => Visit.fromJson({
+            ...r.data,
+            'id': int.tryParse(r.id) ?? r.data['id'],
+          }),
+        )
+        .toList();
 
-    _store = store;
-    return store;
+    final patientsById = {for (final p in _patients) p.id: p};
+    for (final p in _patients) {
+      p.visits.clear();
+    }
+    for (final visit in _visits) {
+      visit.patient.target = patientsById[visit.patient.targetId];
+      visit.patient.target?.visits.add(visit);
+    }
+
+    _patientController.add(List.unmodifiable(_patients));
+    _visitController.add(List.unmodifiable(_visits));
   }
 
-  Future<Box<T>> box<T>() async {
-    final store = await this.store;
-    return store.box<T>();
-  }
+  int _nextId(Iterable<int> ids) =>
+      ids.isEmpty ? 1 : ids.reduce((a, b) => a > b ? a : b) + 1;
 
   Stream<List<T>> watch<T>() async* {
-    final box = await this.box<T>();
-
-    yield* box
-        .query()
-        .watch(triggerImmediately: true)
-        .map((query) => query.find());
+    await _ensureInit();
+    if (T == PatientNew) {
+      yield List<T>.from(_patients);
+      yield* _patientController.stream.map((l) => List<T>.from(l));
+    } else if (T == Visit) {
+      yield List<T>.from(_visits);
+      yield* _visitController.stream.map((l) => List<T>.from(l));
+    } else {
+      throw ArgumentError('Unsupported type $T');
+    }
   }
 
   Future<List<T>> getAll<T>() async {
-    final box = await this.box<T>();
-    return await box.getAllAsync();
+    await _ensureInit();
+    if (T == PatientNew) return List<T>.from(_patients);
+    if (T == Visit) return List<T>.from(_visits);
+    throw ArgumentError('Unsupported type $T');
   }
 
   Future<int> put<T>(T object) async {
-    final box = await this.box<T>();
-    return await box.putAsync(object);
+    await _ensureInit();
+    if (object is PatientNew) {
+      if (object.id == 0) {
+        object.id = _nextId(_patients.map((p) => p.id));
+      }
+      await SharedDatabase.put(
+        _patientCollection,
+        object.toJson(),
+        id: '${object.id}',
+      );
+      await _reload();
+      return object.id;
+    }
+    if (object is Visit) {
+      if (object.id == 0) {
+        object.id = _nextId(_visits.map((v) => v.id));
+      }
+      if (object.patient.target != null) {
+        object.patient.targetId = object.patient.target!.id;
+      }
+      await SharedDatabase.put(
+        _visitCollection,
+        object.toJson(),
+        id: '${object.id}',
+      );
+      await _reload();
+      return object.id;
+    }
+    throw ArgumentError('Unsupported type $T');
   }
 
   Future<bool> remove<T>(int id) async {
-    final box = await this.box<T>();
-    return await box.removeAsync(id);
-  }
-
-  Future<void> close() async {
-    _store?.close();
-    _store = null;
-    _opening = null;
+    await _ensureInit();
+    if (T == PatientNew) {
+      await SharedDatabase.removeById(_patientCollection, '$id');
+    } else if (T == Visit) {
+      await SharedDatabase.removeById(_visitCollection, '$id');
+    } else {
+      throw ArgumentError('Unsupported type $T');
+    }
+    await _reload();
+    return true;
   }
 }

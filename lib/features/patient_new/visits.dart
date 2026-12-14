@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:navigation/navigation.dart';
-import 'package:patients/business/visits_bloc.dart';
+import 'package:patients/business/visits.dart';
 import 'package:patients/utils/locator.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 

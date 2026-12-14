@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
-import 'package:patients/features/screens/patient/patients.dart';
+import 'package:patients/features/patient_shell/shell.dart';
 import 'package:patients/features/screens/authentication.dart';
-import 'package:patients/features/screens/doctor/home.dart';
+import 'package:patients/features/doctor_shell/doctor_shell_screen.dart';
 import 'package:patients/utils/locator.dart';
 import 'package:signals_flutter/signals_core.dart';
 
@@ -68,9 +68,9 @@ class AuthenticationProvider {
     () {
       if (authenticationSignal.value) {
         if (indexSignal.value == 0) {
-          return HomeScreen();
+          return DoctorShellScreen();
         } else {
-          return PatientsScreen();
+          return ShellScreen();
         }
       } else {
         return AuthenticationScreen();

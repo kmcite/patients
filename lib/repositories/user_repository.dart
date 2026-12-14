@@ -5,12 +5,16 @@ import 'package:signals_flutter/signals_flutter.dart';
 final userRepositoryProvider = provider((ref) => UserRepository());
 
 class UserRepository {
-  final userSignal = signal(User());
+  final userSignal = signal(
+    User(),
+    debugLabel: 'userRepository.userSignal',
+  );
   var showDurationInToggler = Toggler(ShowDurationIn.values);
 
   void toggleShowDurationIn() {
-    userSignal
-        .set(userSignal.value..showDurationIn = showDurationInToggler.next());
+    userSignal.set(
+      userSignal.value..showDurationIn = showDurationInToggler.next(),
+    );
   }
 
   void setJobStartedOn(DateTime selected) {
@@ -33,9 +37,9 @@ class Toggler<T> {
   int _index;
 
   Toggler(List<T> values, {T? start})
-      : assert(values.isNotEmpty, 'Values list cannot be empty'),
-        _values = List.unmodifiable(values),
-        _index = start != null ? values.indexOf(start) : 0 {
+    : assert(values.isNotEmpty, 'Values list cannot be empty'),
+      _values = List.unmodifiable(values),
+      _index = start != null ? values.indexOf(start) : 0 {
     if (_index == -1) {
       throw ArgumentError('Start value not found in values list');
     }

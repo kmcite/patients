@@ -6,23 +6,28 @@ import 'package:signals_flutter/signals_flutter.dart';
 
 import '../models/patient.dart';
 
-final patientsRepositoryProvider =
-    provider((ref) => PatientsRepository(ref(storeServiceProvider)));
+final patientsRepositoryProvider = provider(
+  (ref) => PatientsRepository(ref(storeServiceProvider)),
+);
 
 class PatientsRepository {
   final StoreService storeService;
   StreamSubscription? streamSubscription;
   PatientsRepository(this.storeService) {
-    streamSubscription = storeService
-        .watch<PatientNew>()
-        .listen((data) => patientsSignal.set(data));
+    streamSubscription = storeService.watch<PatientNew>().listen(
+      (data) => patientsSignal.set(data),
+    );
   }
-  final patientsSignal = signal(<PatientNew>[]);
+  final patientsSignal = signal(
+    <PatientNew>[],
+    debugLabel: 'patientsRepository.patientsSignal',
+  );
   late final searchByName = (String name) => computed(
-        () => patientsSignal.where(
-          (pt) => pt.name.contains(name),
-        ),
-      );
+    () => patientsSignal.where(
+      (pt) => pt.name.contains(name),
+    ),
+    debugLabel: 'patientsRepository.searchByName($name)',
+  );
   Future<int> put(PatientNew patientNew) async {
     return await storeService.put<PatientNew>(patientNew);
   }
@@ -32,6 +37,32 @@ class PatientsRepository {
   }
 }
 
+final visitsRepositoryProvider = provider(
+  (ref) => VisitsRepository(ref(storeServiceProvider)),
+);
+
 class VisitsRepository {
-  final visitsSignal = signal(<Visit>[]);
+  final StoreService storeService;
+  StreamSubscription? _subscription;
+  VisitsRepository(this.storeService) {
+    _subscription = storeService.watch<Visit>().listen(
+      (data) => visitsSignal.set(data),
+    );
+  }
+  final visitsSignal = signal(
+    <Visit>[],
+    debugLabel: 'visitsRepository.visitsSignal',
+  );
+
+  Future<void> dispose() async {
+    await _subscription?.cancel();
+  }
+
+  void remove(Visit visit) {
+    storeService.remove<Visit>(visit.id);
+  }
+
+  void put(Visit visit) {
+    storeService.put(visit);
+  }
 }

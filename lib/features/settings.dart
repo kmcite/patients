@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:navigation/navigation.dart';
 import 'package:patients/business/authentication.dart';
-import 'package:patients/business/settings_bloc.dart';
+import 'package:patients/business/settings.dart';
+import 'package:patients/features/screens/authentication.dart';
 import 'package:patients/utils/locator.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -20,7 +21,9 @@ class SettingsPage extends SignalWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: () => authentication.logout(() => context.popToRoot()),
+            onPressed: () => authentication.logout(
+              () => context.clearAndPush(AuthenticationScreen()),
+            ),
             tooltip: 'Logout',
           ),
           const SizedBox(width: 8),
@@ -59,7 +62,7 @@ class SettingsPage extends SignalWidget {
                   const SizedBox(height: 8),
                   FilledButton(
                     onPressed: settings.onThemeModeToggled,
-                    child: Text(settings.themeModeSignal().name.toUpperCase()),
+                    child: Text(settings.themeMode().name.toUpperCase()),
                   ),
                   SizedBox(height: 4),
                 ],
@@ -98,7 +101,7 @@ class SettingsPage extends SignalWidget {
                       labelText: 'Hospital / Clinic Name',
                       prefixIcon: Icon(Icons.business),
                     ),
-                    onChanged: settings.onHospitalNameChanged,
+                    onChanged: settings.hospitalNameSignal.set,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -107,7 +110,7 @@ class SettingsPage extends SignalWidget {
                       labelText: 'City',
                       prefixIcon: Icon(Icons.location_city),
                     ),
-                    onChanged: settings.onHospitalCityChanged,
+                    onChanged: settings.hospitalCitySignal.set,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -117,7 +120,7 @@ class SettingsPage extends SignalWidget {
                       prefixIcon: Icon(Icons.info),
                     ),
                     maxLines: 3,
-                    onChanged: settings.onHospitalInfoChanged,
+                    onChanged: settings.hospitalInfoSignal.set,
                   ),
                 ],
               ),

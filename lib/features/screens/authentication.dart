@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:navigation/navigation.dart';
 import 'package:patients/business/authentication.dart';
+import 'package:patients/features/doctor_shell/doctor_shell_screen.dart';
+import 'package:patients/features/patient_shell/shell.dart';
 import 'package:patients/utils/locator.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
@@ -103,7 +106,14 @@ class AuthenticationScreen extends SignalWidget {
               FilledButton(
                 onPressed: authentication.invalidCredentials()
                     ? null
-                    : authentication.login,
+                    : () {
+                        authentication.login();
+                        context.clearAndPush(
+                          authentication.indexSignal.value == 0
+                              ? DoctorShellScreen()
+                              : ShellScreen(),
+                        );
+                      },
                 child: const Text('Login'),
               ),
               OutlinedButton(

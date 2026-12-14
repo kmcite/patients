@@ -1,143 +1,75 @@
-import 'package:objectbox/objectbox.dart';
+import 'package:patients/utils/entity_ref.dart';
 
-// @Entity()
-// class Patient {
-//   @Id()
-//   int id = 0;
-//   String name = '';
-//   double age = 0; // in years
-//   @Property(type: PropertyType.date)
-//   DateTime? dateOfBirth;
-//   @Property(type: PropertyType.date)
-//   DateTime timeOfPresentation = DateTime.now();
-//   final patientType = ToOne<PatientType>();
-//   final pictures = ToMany<Picture>();
-//   String complaints = '';
-//   String examination = '';
-//   String management = '';
-//   String diagnosis = '';
-//   String other = '';
-//   String password = '';
-//   String email = '';
-
-//   final address = ToOne<Address>();
-
-//   final contact = ToOne<Contact>();
-
-//   @Backlink('patient')
-//   final lesions = ToMany<Lesion>();
-
-//   final images = ToMany<Imagery>();
-//   bool attended = false;
-//   bool editing = false;
-//   bool gender = true; // true male
-//   @Property(type: PropertyType.date)
-//   DateTime createdAt = DateTime.now();
-
-//   @Property(type: PropertyType.date)
-//   DateTime? lastVisitDate;
-
-//   String emergencyContactName = '';
-//   String emergencyContactPhone = '';
-//   String emergencyContactRelation = '';
-
-//   String bloodGroup = ''; // A+, B-, O+, etc.
-//   String allergies = '';
-//   String chronicConditions = '';
-//   String currentMedications = '';
-
-//   String insuranceProvider = '';
-//   String insuranceNumber = '';
-
-//   final investigations = ToMany<Investigation>();
-
-//   int outComeStatusIndex = OutComeStatus.emergency.index;
-
-//   @Transient()
-//   OutComeStatus get outComeStatus => OutComeStatus.values[outComeStatusIndex];
-
-//   @Transient()
-//   set outComeStatus(OutComeStatus value) {
-//     outComeStatusIndex = value.index;
-//   }
-
-//   @Transient()
-//   String get date {
-//     return '${timeOfPresentation.day.toString().padLeft(2, '0')}/${timeOfPresentation.month.toString().padLeft(2, '0')}/${timeOfPresentation.year}';
-//   }
-// }
-
-// enum OutComeStatus {
-//   emergency,
-//   discharged,
-//   admitted,
-//   referred,
-//   expired;
-// }
-
-// @Entity()
-// class Lesion {
-//   @Id()
-//   int id = 0;
-//   String patterns = '';
-
-//   final patient = ToOne<Patient>();
-// }
-
-// @Entity()
-// class Contact {
-//   @Id()
-//   int id = 0;
-//   String countryCode = '';
-//   String mnp = '';
-//   String phoneCode = '';
-
-//   final patient = ToOne<Patient>();
-// }
-
-// @Entity()
-// class Address {
-//   @Id()
-//   int id = 0;
-//   String town = '';
-//   String city = '';
-//   String province = '';
-//   String country = '';
-
-//   final patient = ToOne<Patient>();
-// }
-
-// @Entity()
-// class Imagery {
-//   @Id()
-//   int id = 0;
-//   String path = '';
-//   final patient = ToOne<Patient>();
-// }
-
-@Entity()
 class PatientNew {
-  @Id()
+  PatientNew();
+
   int id = 0;
   String name = '';
   String gender = 'male';
   DateTime? dateOfBirth;
-  final visits = ToMany<Visit>();
+  final List<Visit> visits = [];
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'gender': gender,
+        if (dateOfBirth != null)
+          'dateOfBirth': dateOfBirth!.toIso8601String(),
+      };
+
+  factory PatientNew.fromJson(Map<String, dynamic> json) {
+    return PatientNew()
+      ..id = json['id'] as int? ?? 0
+      ..name = json['name'] as String? ?? ''
+      ..gender = json['gender'] as String? ?? 'male'
+      ..dateOfBirth = json['dateOfBirth'] != null
+          ? DateTime.parse(json['dateOfBirth'] as String)
+          : null;
+  }
 }
 
-@Entity()
 class Visit {
-  @Id()
+  Visit();
+
   int id = 0;
 
-  final patient = ToOne<PatientNew>();
+  final EntityRef<PatientNew> patient = EntityRef<PatientNew>();
 
   DateTime when = DateTime.now();
-  String encounterType = 'OPD'; // OPD, ER, Ward, Follow-up
+  String encounterType = 'OPD';
   String diagnosis = '';
   String management = '';
   String examination = '';
   String presentation = '';
   String investigation = '';
   String json = '';
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'patientId': patient.targetId,
+        'when': when.toIso8601String(),
+        'encounterType': encounterType,
+        'diagnosis': diagnosis,
+        'management': management,
+        'examination': examination,
+        'presentation': presentation,
+        'investigation': investigation,
+        'json': json,
+      };
+
+  factory Visit.fromJson(Map<String, dynamic> json) {
+    return Visit()
+      ..id = json['id'] as int? ?? 0
+      ..patient.targetId = json['patientId'] as int? ?? 0
+      ..when = json['when'] != null
+          ? DateTime.parse(json['when'] as String)
+          : DateTime.now()
+      ..encounterType = json['encounterType'] as String? ?? 'OPD'
+      ..diagnosis = json['diagnosis'] as String? ?? ''
+      ..management = json['management'] as String? ?? ''
+      ..examination = json['examination'] as String? ?? ''
+      ..presentation = json['presentation'] as String? ?? ''
+      ..investigation = json['investigation'] as String? ?? ''
+      ..json = json['json'] as String? ?? '';
+  }
 }
